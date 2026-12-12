@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-404';
+const APP_VER = 'v.26.12-405';
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
 let state = {
@@ -6258,7 +6258,7 @@ async function _guardShrink(n, remoteCount, nowDel) {
     const lost = remote.filter(r => !have.has(r.uid) && !okDel.has(r.uid));
     // жодного рядка губити не можна: зупиняємось, якщо в таблиці є рядок, якого
     // немає в пам'яті і який користувач не видаляв
-    if (!lost.length) return;
+    if (!lost.length) return remote;
     throw new Error('ЗАПИС ЗУПИНЕНО\n\nВ таблиці ' + remote.length + ' '
         + _vyl(remote.length) + ', а застосунок зібрався записати ' + n + '.\n'
         + lost.length + ' з них застосунок не бачить, і ти їх не видаляв — це схоже на втрату, а не на твою правку.\n\n'
@@ -6268,7 +6268,15 @@ async function _guardShrink(n, remoteCount, nowDel) {
 
 async function syncRecordsToAPI(remoteCount, nowDel) {
     state.records.forEach(r => { if (!r.uid) r.uid = _contentUid(r); });
-    await _guardShrink(state.records.length, remoteCount, nowDel);
+    const _rem = await _guardShrink(state.records.length, remoteCount, nowDel);
+    // Повний запис не повинен воскрешати те, що з таблиці зникло на іншому пристрої (архів/видалення):
+    // запис із номером рядка, якого вже нема в таблиці, — застарілий, ні писати, ні тримати його не треба
+    if (_rem) {
+        const _ru = new Set(_rem.map(r => r.uid));
+        const _before = state.records.length;
+        state.records = state.records.filter(r => !(r.srow && r.sheet === 'ГОЛОВНА' && !_ru.has(r.uid || _contentUid(r))));
+        if (state.records.length !== _before) saveLocal();
+    }
     // Спершу писали, стираючи весь аркуш, і аж потім заливали рядки назад.
     // Якщо між цими кроками застосунок помирав — зв'язок, протермінований
     // токен, закрите вікно — ГОЛОВНА лишалась порожньою, і дані зникали.
