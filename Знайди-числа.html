@@ -64,8 +64,8 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
 #L,#R{display:contents}
 #board{order:1}#R>*{order:2}#install{order:3}#R>#hist{order:4}
 @media (orientation:landscape) and (min-width:640px){
-  body{height:100vh;height:100dvh;overflow:hidden}
-  main{max-width:none;height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:start;padding:12px 16px}
+  body{height:100vh;height:100dvh;height:var(--h,100dvh);overflow:hidden}
+  main{max-width:none;height:100%;grid-template-rows:minmax(0,100%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:start;padding:12px 16px}
   #L,#R{display:flex;flex-direction:column;gap:14px;align-items:center;height:100%;min-height:0}
   #L{justify-content:flex-start}
   #L>h1{margin-top:auto}
@@ -78,7 +78,7 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
   #L{overflow-y:auto}
   #L .top{flex-direction:row;flex-wrap:wrap;gap:10px 18px}
   #L .top #timer{order:-1;flex-basis:100%;text-align:center}
-  #board{width:min(calc(100vh - 24px),58vw);width:min(calc(100dvh - 24px),58vw)}
+  #board{width:min(calc(100vh - 24px),58vw);width:min(calc(100dvh - 24px),58vw);width:min(calc(var(--h,100dvh) - 24px),58vw)}
   #hist .sum{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 }
 @media (orientation:landscape) and (min-width:640px) and (max-height:460px){
@@ -246,6 +246,8 @@ $('sound').onclick=e=>{sound=!sound;e.currentTarget.setAttribute('aria-pressed',
 $('spin').onclick=e=>{spin=!spin;e.currentTarget.setAttribute('aria-pressed',spin)};
 $('showNext').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');update()};
 new ResizeObserver(place).observe(board);
+const setH=()=>document.documentElement.style.setProperty('--h',(window.visualViewport?visualViewport.height:innerHeight)+'px');
+setH();addEventListener('resize',setH);addEventListener('orientationchange',()=>setTimeout(setH,300));if(window.visualViewport)visualViewport.addEventListener('resize',setH);
 layout();showBest();drawHist();drawTime();requestAnimationFrame(loop);
 
 // ---- "add icon to home screen" ----
