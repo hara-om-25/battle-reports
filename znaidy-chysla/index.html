@@ -224,7 +224,7 @@ $('sound').onclick=e=>{sound=!sound;e.currentTarget.setAttribute('aria-pressed',
 $('spin').onclick=e=>{spin=!spin;e.currentTarget.setAttribute('aria-pressed',spin)};
 $('showNext').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');update()};
 new ResizeObserver(place).observe(board);
-layout();showBest();drawHist();drawTime();
+layout();showBest();drawHist();drawTime();requestAnimationFrame(loop);
 
 
 // ---- "add icon to home screen" ----
