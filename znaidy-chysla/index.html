@@ -51,6 +51,7 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
 #idlg .url a{color:var(--green);overflow-wrap:anywhere}
 #idlg button{font:500 15px Fredoka,system-ui,sans-serif;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
 #idlg .row{display:flex;justify-content:flex-end}
+.ver{margin:0;text-align:center;color:#6f746f;font-size:13px}
 #hist{width:100%;border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 #hist h2{font-size:20px;font-weight:600;margin:0;color:var(--green)}
 #hist .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -73,7 +74,7 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
 @media (orientation:landscape) and (min-width:640px){
   body{height:100vh;height:100dvh;height:var(--h,100dvh);min-height:0;overflow:hidden}
   main{max-width:none;height:100%;grid-template-rows:minmax(0,100%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:start;padding:12px 16px}
-  #L,#R{display:flex;flex-direction:column;gap:14px;align-items:center;height:100%;min-height:0}
+  #L,#R{display:flex;flex-direction:column;gap:14px;align-items:center;height:100%;height:calc(var(--h,100dvh) - 24px);min-height:0}
   #L{justify-content:flex-start}
   #L>h1{margin-top:auto}
   #L>#install{margin-top:auto}
@@ -130,6 +131,7 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
   <p class="hint" style="text-align:left;max-width:none">Смужка — найкраща швидкість за день у числах за хвилину: 40 за 45 с = 53, а якщо час вийшов — скільки встигли знайти.</p>
   <div id="days"></div>
   <button id="clear">Очистити історію</button>
+  <p class="ver">Версія 8</p>
 </section>
 </div>
 </main>
@@ -265,7 +267,7 @@ const onSite=location.href.startsWith(SITE.replace(/\/$/,''));
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let deferred=null;
-if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 if(!standalone)$('install').hidden=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 addEventListener('appinstalled',()=>{$('install').hidden=true});
