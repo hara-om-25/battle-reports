@@ -124,14 +124,13 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
   <button id="sound" aria-pressed="true">Звук</button>
   <button id="showNext" aria-pressed="true">Підказка «наступне»</button>
 </div>
-<p class="hint">Числа стоять колами, і сусідні кола крутяться в різні боки. Натиснуте число гасне на секунду, а потім знову світиться. Правильне натискання дзенькає, помилкове гуде й підсвічується червоним. Найкращий результат: <span id="best">—</span></p>
 <dialog id="idlg" aria-labelledby="idlgT"><h3 id="idlgT">Іконка на робочий стіл</h3><div id="idlgB"></div><div class="row"><button id="idlgX">Зрозуміло</button></div></dialog>
 <section id="hist" aria-label="Історія результатів">
   <h2>Історія по днях</h2>
   <div class="sum" id="sum"></div>
   <div id="days"></div>
   <button id="clear">Очистити історію</button>
-  <p class="ver">Версія 13</p>
+  <p class="ver">Версія 14</p>
 </section>
 </div>
 </main>
@@ -143,7 +142,7 @@ const $=id=>document.getElementById(id);
 let slots=[], els=[], angle=0, spin=true, next=1, left=TIME, running=false, t0=0, last=0, tick=null;
 const store={get(){try{return JSON.parse(localStorage.getItem('schulte40')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('schulte40',JSON.stringify(v))}catch(e){}}};
 
-function showBest(){const b=store.get();$('best').textContent=b?(b.n===N?`усі 40 за ${b.t.toFixed(1)} с`:`${b.n} з 40`):'—'}
+function showBest(){const b=store.get(),el=$('best');if(!el)return;el.textContent=b?(b.n===N?`усі 40 за ${b.t.toFixed(1)} с`:`${b.n} з 40`):'—'}
 
 // sounds: short tones made in the browser, no files needed
 let ac=null, sound=true;
