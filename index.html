@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-425';
+const APP_VER = 'v.26.12-426';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -5774,6 +5774,7 @@ var _OM_PAL = [['#b3281c','#a62319','#7d170f','#3a0503'],
  ['#f0d860','#d9b92e','#8a7510','#3a2e00'],['#f6e45a','#e6cc34','#a08a18','#403400'],['#eab030','#d08a18','#7a4e0a','#3a2000'],['#f1e49a','#d9c45e','#8f7c2a','#3a3000'],
  ['#62ad55','#4a8c40','#2a5524','#0c2208'],['#76c866','#58a84a','#2f6a28','#0e2a0a'],['#98a642','#788a2a','#43501a','#1a2008'],['#3ea878','#2e8a5c','#175a38','#062a18']];
 function icoOm(px, k) {
+    if (k === 'b') return '<svg viewBox="0 0 500 516" width="' + px + '" height="' + Math.round(px * 516 / 500) + '" style="display:block" aria-hidden="true"><path fill="#000" fill-rule="evenodd" d="' + _OM_PATH + '"/></svg>';
     k = k || 0; var p = _OM_PAL[k];
     var ra = function (id, o) { return '<radialGradient id="' + id + k + '"><stop offset="0" stop-color="' + p[3] + '" stop-opacity="' + o + '"/><stop offset="1" stop-color="' + p[3] + '" stop-opacity="0"/></radialGradient>'; };
     return '<svg viewBox="0 0 500 516" width="' + px + '" height="' + Math.round(px * 516 / 500) + '" style="display:block" aria-hidden="true"><defs>'
@@ -8094,7 +8095,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 +'<div><label class="label block mb-1" style="font-size:0.85em">ПО</label>'
                 +'<button onclick="_pckOpen(\'filterTo\',false,state.filterTo)" class="btn-stencil" style="min-width:130px;text-align:left;font-family:inherit;padding:7px 10px">'+(state.filterTo?(()=>{const[y,m,d]=state.filterTo.split('-');return d+'.'+m+'.'+y;})():'— оберіть —')+'</button></div>'
                 +'<button '+_btnDis+' onclick="state.filterPeriodShown=true;render()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-yellow-dim">ПОКАЗАТИ</button>'
-                +'<span style="margin-left:auto;display:flex;align-self:stretch;gap:10px">'+[0,1,2,3,4,5,6,7,8].map(k=>'<button onclick="state.filterFrom=_OM_FROM;state.filterTo=_OM_TO;state.filterPeriodShown=true;render()" title="11.06.2025 — 14.10.2026 (варіант '+(k+1)+')" class="btn-stencil btn-black" style="height:100%;aspect-ratio:1/1;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;background:#000;border-color:#4a4a4a" aria-label="ОМ">'+icoOm(44,k)+'</button>').join('')+'</span>'
+                +'<span style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:330px">'+[[0,['#000','#4a4a4a']],['b',['#c9a82a','#e8c93a']],[0,['#c9a82a','#e8c93a']],[5,['#c9a82a','#e8c93a']],[8,['#c9a82a','#e8c93a']],['b',['#2d5a30','#4f7a48']],[0,['#2d5a30','#4f7a48']],[1,['#2d5a30','#4f7a48']],[3,['#2d5a30','#4f7a48']]].map((c,n)=>'<button onclick="state.filterFrom=_OM_FROM;state.filterTo=_OM_TO;state.filterPeriodShown=true;render()" title="11.06.2025 — 14.10.2026 (варіант '+(n+1)+')" class="btn-stencil btn-black" style="width:52px;height:52px;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;background:'+c[1][0]+';border-color:'+c[1][1]+'" aria-label="ОМ">'+icoOm(40,c[0])+'</button>').join('')+'</span>'
                 +'</div></div>';
         }
         if(state.filterPeriodShown&&state.filterFrom&&state.filterTo){
