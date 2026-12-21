@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-415';
+const APP_VER = 'v.26.12-416';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -8079,7 +8079,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 +'<div><label class="label block mb-1" style="font-size:0.85em">ПО</label>'
                 +'<button onclick="_pckOpen(\'filterTo\',false,state.filterTo)" class="btn-stencil" style="min-width:130px;text-align:left;font-family:inherit;padding:7px 10px">'+(state.filterTo?(()=>{const[y,m,d]=state.filterTo.split('-');return d+'.'+m+'.'+y;})():'— оберіть —')+'</button></div>'
                 +'<button '+_btnDis+' onclick="state.filterPeriodShown=true;render()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-yellow-dim">ПОКАЗАТИ</button>'
-                +'<button onclick="state.filterFrom=_OM_FROM;state.filterTo=_OM_TO;state.filterPeriodShown=true;render()" title="11.06.2025 — 14.10.2026" class="btn-stencil btn-green" style="margin-left:auto;padding:4px 10px" aria-label="ОМ">'+icoOm(24)+'</button>'
+                +'<button onclick="state.filterFrom=_OM_FROM;state.filterTo=_OM_TO;state.filterPeriodShown=true;render()" title="11.06.2025 — 14.10.2026" class="btn-stencil btn-black" style="margin-left:auto;padding:4px 10px;background:#000;border-color:#8a8a8a;color:#fff" aria-label="ОМ">'+icoOm(24)+'</button>'
                 +'</div></div>';
         }
         if(state.filterPeriodShown&&state.filterFrom&&state.filterTo){
