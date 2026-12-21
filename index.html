@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-405';
+const APP_VER = 'v.26.12-406';
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
 let state = {
@@ -7739,8 +7739,15 @@ function render() {
         // по них через увесь архів
         let _arTop='', _arFlights='', _vuHtml='';
         // Без відкритого періоду ВИЛЬОТИ й ЦІЛІ показуються за всі періоди разом
-        const _allMode=!state.selArchive&&!!state.arShowList&&state.allArchiveLoaded&&state.allArchiveRecs.length>0;
-        const _R=state.selArchive?state.archiveRecs:state.allArchiveRecs;
+        // «за період»: вибрано діапазон дат і показано — кнопки колонки (ПІДСУМКИ, СТАТИСТИКА, ТАБЛИЦЯ, ВИЛЬОТИ, ЦІЛІ) працюють на вильотах цього діапазону, як і «за всі періоди»
+        const _perOn=!!(!state.selArchive&&state.filterPeriodOpen&&state.filterPeriodShown&&state.filterFrom&&state.filterTo&&state.allArchiveLoaded);
+        const _perFrom=(state.filterFrom||'').replace(/-/g,''),_perTo=(state.filterTo||'').replace(/-/g,'');
+        const _perRecs=_perOn?[...state.allArchiveRecs,...state.records].filter(r=>_recInPeriod(r,_perFrom,_perTo)):[];
+        const _perOk=_perOn&&_perRecs.length>0;
+        const _srcAll=_perOk?_perRecs:state.allArchiveRecs;
+        const _perLabel=(state.filterFrom||'').split('-').reverse().join('.')+' — '+(state.filterTo||'').split('-').reverse().join('.')+'р.';
+        const _allMode=!state.selArchive&&!!state.arShowList&&state.allArchiveLoaded&&_srcAll.length>0;
+        const _R=state.selArchive?state.archiveRecs:_srcAll;
         if(state.selArchive||_allMode){
             if(state.archiveLoading){
                 _arContent='<div class="crate p-4"><p class="stencil text-center py-4" style="color:var(--text-dim)">Завантаження...</p></div>';
@@ -8032,12 +8039,12 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 _allSection='';
             } else if(state.allArchiveLoading){
                 _allSection='<div class="crate p-4"><p class="stencil text-center py-4" style="color:var(--text-dim)">Завантаження всіх звітів...</p></div>';
-            } else if(state.allArchiveLoaded&&state.allArchiveRecs.length>0){
-                const _allRecs=state.allArchiveRecs;
+            } else if(state.allArchiveLoaded&&_srcAll.length>0){
+                const _allRecs=_srcAll;
                 const _allBD=state.archiveSheets.map(s=>{let m=s.match(/^(\d{1,2})-(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m)return{k:m[4]+m[3].padStart(2,'0')+m[1].padStart(2,'0'),d:m[1].padStart(2,'0')+'.'+m[3].padStart(2,'0')+'.'+m[4]};m=s.match(/^(\d{1,2})\.(\d{1,2})-(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m)return{k:m[5]+m[2].padStart(2,'0')+m[1].padStart(2,'0'),d:m[1].padStart(2,'0')+'.'+m[2].padStart(2,'0')+'.'+m[5]};return null;}).filter(Boolean);
                 const _allEarliest=_allBD.length?_allBD.reduce((a,b)=>a.k<b.k?a:b).d:(_allRecs.map(r=>getDateOnly(r.datetime)).filter(Boolean).sort()[0]||'');
                 const _allTotal=_pt(_allRecs.reduce((s,r)=>s+(parseFloat(r.points)||0),0));
-                const _allRptLines=(()=>{const _l=generateArchiveReport(_allRecs,'Від '+_allEarliest+' дотепер');_l.push(''),_l.push('Прогнозовано уражень на '+_allTotal+' '+_bal(_allTotal)+'.');if(_pushVerifyLines(_l,_allRecs,true))_l.push('');_pushCostLines(_l,_allTotal,_allRecs);return _l;})();
+                const _allRptLines=(()=>{const _l=generateArchiveReport(_allRecs,_perOk?_perLabel:'Від '+_allEarliest+' дотепер');_l.push(''),_l.push('Прогнозовано уражень на '+_allTotal+' '+_bal(_allTotal)+'.');if(_pushVerifyLines(_l,_allRecs,true))_l.push('');_pushCostLines(_l,_allTotal,_allRecs);return _l;})();
                 // Те саме, що й на окремому аркуші: є звірені вильоти —
                 // у шапці стоїть нарахування верифікатора, а не наш прогноз
                 const _allAnyV=_allRecs.some(r=>r.v&&r.v.state);
@@ -8046,7 +8053,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 const _allHdr=_allAnyV
                     ?`Верифіковано уражень на <span style="color:var(--text)">${_allVSum}</span> ${_bal(_allVSum)}`
                     :`Уражено орієнтовно на <span style="color:var(--text)">${_allTotal}</span> ${_bal(_allTotal)}`;
-                const _allRptBlock=`<div class="crate p-4"><div class="flex justify-between items-center mb-3 flex-wrap gap-2"><div style="display:flex;align-items:center;gap:1.5em;flex-wrap:wrap"><h3 class="stencil-shadow" style="color:var(--yellow)">ПІДСУМКИ ЗА ВСІ ВИЇЗДИ З ${_allEarliest} ДОТЕПЕР</h3><span class="stencil" style="color:var(--khaki)">${_allHdr}</span></div><div class="flex gap-2 flex-wrap"><button onclick="copyAllArchiveReport()" onmousedown="this.classList.add('active')" onmouseup="this.classList.remove('active')" ontouchstart="this.classList.add('active')" ontouchend="this.classList.remove('active')" class="btn-stencil btn-black">КОПІЮВАТИ</button></div></div><div class="report-box">${_allRptLines.map(_rptColor).join('\n')}</div></div>`;
+                const _allRptBlock=`<div class="crate p-4"><div class="flex justify-between items-center mb-3 flex-wrap gap-2"><div style="display:flex;align-items:center;gap:1.5em;flex-wrap:wrap"><h3 class="stencil-shadow" style="color:var(--yellow)">${_perOk?'ПІДСУМКИ ЗА ПЕРІОД':'ПІДСУМКИ ЗА ВСІ ВИЇЗДИ З '+_allEarliest+' ДОТЕПЕР'}</h3><span class="stencil" style="color:var(--khaki)">${_allHdr}</span></div><div class="flex gap-2 flex-wrap"><button onclick="${_perOk?'copyFilteredPeriodReport()':'copyAllArchiveReport()'}" onmousedown="this.classList.add('active')" onmouseup="this.classList.remove('active')" ontouchstart="this.classList.add('active')" ontouchend="this.classList.remove('active')" class="btn-stencil btn-black">КОПІЮВАТИ</button></div></div><div class="report-box">${_allRptLines.map(_rptColor).join('\n')}</div></div>`;
                 const _allDrnCnt={};_allRecs.forEach(r=>{if(r.drone)_allDrnCnt[r.drone]=(_allDrnCnt[r.drone]||0)+1;});
                 const _allAmmoCnt={};_allRecs.forEach(r=>{if(r.ammo)_allAmmoCnt[r.ammo]=(_allAmmoCnt[r.ammo]||0)+1;});
                 const _allResCnt={};_allRecs.forEach(r=>{if(r.result)r.result.split(', ').forEach(x=>{x=x.trim();if(x)_allResCnt[x]=(_allResCnt[x]||0)+1;});});
@@ -8055,7 +8062,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 const _allPvrRows=state.pvr.map(pvr=>{const tot=Object.entries(pvr.map).reduce((s,[am,cf])=>s+(_allAmmoCnt[am]||0)*cf,0);return tot?_row(esc(pvr.name),tot+' кг'):'';}).filter(Boolean).join('');
                 const _allResRows=Object.entries(_allResCnt).sort((a,b)=>b[1]-a[1]).map(([r,c])=>_rowF(esc(r),c,' '+_plu(c,'раз','рази','разів'),'result',r,'g')).join('');
                 const _allStatsBlock=`<div class="flex flex-wrap gap-4 stat-cols" style="padding:4px 4px 8px"><div class="space-y-3" style="flex:2 1 220px">${_sec('ДРОНИ',_allDrnRows)}${_sec('БОЄПРИПАСИ',_allAmmoRows)}${_sec('ПВР',_allPvrRows)}</div><div class="space-y-3 stat-r" style="flex:3 1 280px">${_sec('РЕЗУЛЬТАТИ',_allResRows)}<div class="stat-ver">${_sec('ВЕРИФІКАЦІЯ',_vrRowsFor(_allRecs,true))}</div></div></div>`;
-                _allSection=(state.arShowSum?_allRptBlock:'')+(state.arShowStat?'<h2 class="stencil-shadow text-xl px-2" style="color:var(--yellow)">ЗАГАЛЬНА СТАТИСТИКА</h2>'+_allStatsBlock:'');
+                _allSection=(state.arShowSum?_allRptBlock:'')+(state.arShowStat?'<h2 class="stencil-shadow text-xl px-2" style="color:var(--yellow)">'+(_perOk?'СТАТИСТИКА ЗА ПЕРІОД':'ЗАГАЛЬНА СТАТИСТИКА')+'</h2>'+_allStatsBlock:'');
             }
         }
         {
@@ -8162,7 +8169,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 +'</div><div class="report-box">'+_body+'</div></div>';
         })();
         const _sbBtn=(t,cls,on,oc,tip,pr)=>`<button ${on?`onclick="${oc}" `:'disabled '}class="btn-stencil ${cls}${pr?' active':''}" style="font-size:0.78em;padding:5px 10px;width:100%${on?'':';cursor:not-allowed'}"${tip?` title="${tip}"`:''}>${t}</button>`;
-        const _sbOpen=!state.filterPeriodOpen;
+        const _sbOpen=!state.filterPeriodOpen||_perOk;
         const _sbCol=`<div class="arch-side" style="margin-left:auto;display:flex;flex-direction:column;gap:8px;flex:0 0 auto;min-width:170px">`
             +_sbBtn('ПІДСУМКИ','btn-black',_sbOpen,"_arToggle('arShowSum')",'',state.arShowSum&&_sbOpen)
             +_sbBtn('СТАТИСТИКА','btn-yellow',_sbOpen,"_arToggle('arShowStat')",'',state.arShowStat&&_sbOpen)
@@ -8172,7 +8179,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
             +`</div>`;
         // СЕРВІС: службові переліки в одному місці. Новий такий перелік —
         // це ще один блок у _svcBlocks (він сам ховається, коли порожній)
-        const _matHtml=(!state.filterPeriodOpen&&state.arShowMat)?(()=>{const _mr=state.selArchive?state.archiveRecs:(state.allArchiveLoaded?state.allArchiveRecs:[]);let _mt=_tgMatrix(_mr,state.arMatMode||'ver');if(_mt&&_mt.indexOf('немає цілей')>=0&&['sub','ver','can'].every(k=>{const x=_tgMatrix(_mr,k);return !x||x.indexOf('немає цілей')>=0;}))_mt='';return _mt?`<div style="padding:0 8px">${_mt}</div>`:'';})():'';
+        const _matHtml=((!state.filterPeriodOpen||_perOk)&&state.arShowMat)?(()=>{const _mr=state.selArchive?state.archiveRecs:(state.allArchiveLoaded?_srcAll:[]);let _mt=_tgMatrix(_mr,state.arMatMode||'ver');if(_mt&&_mt.indexOf('немає цілей')>=0&&['sub','ver','can'].every(k=>{const x=_tgMatrix(_mr,k);return !x||x.indexOf('немає цілей')>=0;}))_mt='';return _mt?`<div style="padding:0 8px">${_mt}</div>`:'';})():'';
         const _matBottom=state.arShowSum&&state.arShowStat&&state.arShowList;   // усі кнопки натиснуті — таблиця в самому низу
         if(state.page==='service'){
             // вильоти без вердикту — з усіх аркушів, де звіряння вже було
@@ -8194,13 +8201,14 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
         } else
         h+=`<div class="p-4 space-y-4 arch-wrap">
             <div class="flex justify-between items-center px-2"><h1 onclick="state.selArchive=null;state.filterPeriodOpen=false;state.filterPeriodShown=false;render()" class="stencil-shadow text-3xl" style="color:var(--yellow);cursor:pointer">АРХІВ</h1><div id="ar-hdr-right" style="display:flex;align-items:center;gap:12px">${_SHOW_FSFIX&&state.online&&state.selArchive&&!state.filterPeriodOpen?'<button onclick="restoreFsPoints()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-orange" style="font-size:0.78em;padding:5px 10px" title="Повернути по 0,5 бала за кожен ФС «пошкоджено»">ПОВЕРНУТИ ФС</button>':''}${_SHOW_RECALC&&state.online&&state.selArchive&&!state.filterPeriodOpen?'<button onclick="recalcArchivePoints()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-black" style="font-size:0.78em;padding:5px 10px" title="Перерахувати стовпець J за нинішніми «е балами»">ПЕРЕРАХУВАТИ БАЛИ</button>':''}<span onclick="state.filterPeriodOpen=!state.filterPeriodOpen;state.filterPeriodShown=false;render()" onmousedown="this.style.color='var(--olive-bright)'" onmouseup="this.style.color=''" ontouchstart="this.style.color='var(--olive-bright)'" ontouchend="this.style.color=''" class="stencil" style="color:var(--khaki);cursor:pointer;font-size:1.1em;${state.online?'':'display:none'}">за період</span></div></div>
+            ${_perOk?'<div class="arch-top flex flex-wrap gap-4 items-start">'+_sbCol+'</div>':''}
             ${!state.filterPeriodOpen?'<div class="arch-top flex flex-wrap gap-4 items-start">'+(state.archiveLoading&&!state.selArchive?'<div class="crate p-4"><p class="stencil text-center py-2" style="color:var(--text-dim)">Завантаження...</p></div>':_arBtns)+_sbCol+'</div>':''}
             ${!state.online?(Object.keys(_archKeys()).length?'<div class="crate p-4"><p class="stencil text-center py-3" style="color:var(--khaki)">Архіви показуються з пам\'яті пристрою. Нових даних без з\'єднання не буде, редагування недоступне</p></div>':'<div class="crate p-4"><p class="stencil text-center py-3" style="color:#c05a3e">Архівів на пристрої немає — відкрийте їх хоч раз із мережею</p></div>'):''}
             ${state.online?_periodPickerHtml:''}
             ${!state.filterPeriodOpen?_arTop:''}
-            ${state.filterPeriodOpen?(state.online?(state.filterPeriodShown?_periodResultHtml:''):''):(state.selArchive?_arContent:_allSection)}
+            ${_perOk?_allSection:(state.filterPeriodOpen?(state.online?(state.filterPeriodShown?_periodResultHtml:''):''):(state.selArchive?_arContent:_allSection))}
             ${_matBottom?'':_matHtml}
-            ${!state.filterPeriodOpen&&state.arShowList?_arFlights:''}
+            ${(!state.filterPeriodOpen||_perOk)&&state.arShowList?_arFlights:''}
             ${_matBottom?_matHtml:''}
         </div>`;
         }
