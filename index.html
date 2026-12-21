@@ -692,7 +692,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-432';
+const APP_VER = 'v.26.12-433';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -6824,11 +6824,14 @@ function _sizeArchRot() {
     const _hr = document.getElementById('ar-hdr-right');
     if (_hr) {
         _hr.style.marginRight = '0px';
-        const cr = [...document.querySelectorAll('.arch-groups .crate')];
+        // у режимі «за період» — по правому краю рамки з датами (над кнопкою ОМ)
+        const _pk = document.querySelector('#app .arch-top > div > .crate, #app > div > .crate.p-4 > .flex-wrap');
+        const _pc = _pk ? (_pk.classList.contains('crate') ? _pk : _pk.parentNode) : null;
+        const cr = (_pc && document.getElementById('om-wrap')) ? [_pc] : [...document.querySelectorAll('.arch-groups .crate')];
         if (cr.length) {
             const edge = Math.max(...cr.map(c => c.getBoundingClientRect().right));
             const d = _hr.getBoundingClientRect().right - edge;
-            if (d > 0) _hr.style.marginRight = d + 'px';
+            if (d > 0 || (_pc && document.getElementById('om-wrap'))) _hr.style.marginRight = d + 'px';
         }
     }
 }
