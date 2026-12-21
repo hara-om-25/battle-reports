@@ -1,4 +1,4 @@
-const CACHE = 'battle-reports-v48';
+const CACHE = 'battle-reports-v49';
 const PRECACHE = ['/battle-reports/', '/battle-reports/index.html', '/battle-reports/column-cutter.html'];
 
 self.addEventListener('install', e => {

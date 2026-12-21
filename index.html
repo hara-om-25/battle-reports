@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-411';
+const APP_VER = 'v.26.12-412';
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
 let state = {
@@ -8020,7 +8020,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                         if(!rows.length)return '';
                         // бали дня — сума балів самих цілей, що лишилися на екрані
                         const dayPts=_pt(rows.reduce((s,o)=>s+(_tgPts(o)||0),0));
-                        return `<div class="crate p-4"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px"><h3 class="stencil-shadow" style="color:var(--yellow)">${d}</h3><span class="stencil" style="color:var(--khaki)">Цілей: <span style="color:var(--text)">${rows.length}</span>&nbsp;|&nbsp;Балів: <span style="color:var(--text)">${dayPts}</span></span></div><div class="space-y-2">${rows.map(_tgCard).join('')}</div></div>`;
+                        return `<div class="crate p-4"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px"><h3 class="stencil-shadow" style="color:var(--yellow)">${d||'БЕЗ ДАТИ'}</h3><span class="stencil" style="color:var(--khaki)">Цілей: <span style="color:var(--text)">${rows.length}</span>&nbsp;|&nbsp;Балів: <span style="color:var(--text)">${dayPts}</span></span></div><div class="space-y-2">${rows.map(_tgCard).join('')}</div></div>`;
                     }).join('');
                 }
                 // під фільтром одразу видно, скільки карток лишилося з усіх
@@ -8030,7 +8030,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 // такі самі, як у заголовку поруч. Висоту знімаємо із самого
                 // заголовка вже на сторінці: шрифт Tektur має свої метрики,
                 // і жорсткі пікселі тут не збігаються
-                _arFlights=`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 8px"><h2 id="ar-list-hdr" class="stencil-shadow text-xl" style="color:var(--yellow)">${_flHdr}</h2>${_tgMode?'':`<span class="stencil" style="color:var(--khaki)">Вильотів: <span style="color:var(--text)">${_R.length}</span>&nbsp;|&nbsp;Балів: <span style="color:var(--text)">${_pt(_R.reduce((x,r)=>x+(parseFloat(r.points)||0),0))}</span></span>`}</div>${(_tgMode?_tgGroups:_arGroups)||'<div class="crate p-4"><p class="stencil text-center py-2" style="color:var(--text-dim)">Немає записів</p></div>'}`;
+                _arFlights=`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:0 8px"><h2 id="ar-list-hdr" class="stencil-shadow text-xl" style="color:var(--yellow)">${_flHdr}</h2>${_tgMode?(()=>{const _tr=_tgAll.filter(o=>_arMatch(o.r)&&_tgMatch(o)&&_unvTgOk(o));return `<span class="stencil" style="color:var(--khaki)">Цілей: <span style="color:var(--text)">${_tr.length}</span>&nbsp;|&nbsp;Балів: <span style="color:var(--text)">${_pt(_tr.reduce((x,o)=>x+(_tgPts(o)||0),0))}</span></span>`;})():`<span class="stencil" style="color:var(--khaki)">Вильотів: <span style="color:var(--text)">${_R.length}</span>&nbsp;|&nbsp;Балів: <span style="color:var(--text)">${_pt(_R.reduce((x,r)=>x+(parseFloat(r.points)||0),0))}</span></span>`}</div>${(_tgMode?_tgGroups:_arGroups)||'<div class="crate p-4"><p class="stencil text-center py-2" style="color:var(--text-dim)">Немає записів</p></div>'}`;
             }
         }
         let _allSection='';
