@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-419';
+const APP_VER = 'v.26.12-420';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -8079,7 +8079,9 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 +'<div><label class="label block mb-1" style="font-size:0.85em">ПО</label>'
                 +'<button onclick="_pckOpen(\'filterTo\',false,state.filterTo)" class="btn-stencil" style="min-width:130px;text-align:left;font-family:inherit;padding:7px 10px">'+(state.filterTo?(()=>{const[y,m,d]=state.filterTo.split('-');return d+'.'+m+'.'+y;})():'— оберіть —')+'</button></div>'
                 +'<button '+_btnDis+' onclick="state.filterPeriodShown=true;render()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-yellow-dim">ПОКАЗАТИ</button>'
-                +'<span style="margin-left:auto;display:flex;gap:10px;align-self:stretch">'+['#e5493a','#e8c93a','#ffffff','#4f9a4a'].map((c,k)=>'<button onclick="state.filterFrom=_OM_FROM;state.filterTo=_OM_TO;state.filterPeriodShown=true;render()" title="11.06.2025 — 14.10.2026 (варіант '+(k+1)+')" class="btn-stencil btn-black" style="padding:0;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#000;border-color:#4a4a4a;color:'+c+'" aria-label="ОМ">'+icoOm(44)+'</button>').join('')+'</span>'
+                +'<span style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;align-self:stretch">'+[['#000','#4a4a4a','#e5493a'],['#000','#4a4a4a','#e8c93a'],['#000','#4a4a4a','#ffffff'],['#000','#4a4a4a','#4f9a4a'],
+  ['#c9a82a','#e8c93a','#000'],['#c9a82a','#e8c93a','#b3261e'],['#c9a82a','#e8c93a','#ffffff'],['#c9a82a','#e8c93a','#2d5a30'],
+  ['#2d5a30','#4f7a48','#000'],['#2d5a30','#4f7a48','#e5493a'],['#2d5a30','#4f7a48','#e8c93a'],['#2d5a30','#4f7a48','#ffffff']].map((c,k)=>'<button onclick="state.filterFrom=_OM_FROM;state.filterTo=_OM_TO;state.filterPeriodShown=true;render()" title="11.06.2025 — 14.10.2026 (варіант '+(k+1)+')" class="btn-stencil btn-black" style="padding:0;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:'+c[0]+';border-color:'+c[1]+';color:'+c[2]+'" aria-label="ОМ">'+icoOm(44)+'</button>').join('')+'</span>'
                 +'</div></div>';
         }
         if(state.filterPeriodShown&&state.filterFrom&&state.filterTo){
