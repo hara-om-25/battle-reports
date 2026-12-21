@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-430';
+const APP_VER = 'v.26.12-431';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -6711,12 +6711,27 @@ document.addEventListener('click', e => {
 }, true);
 
 // Кнопка ОМ у рамці з датами: квадрат на всю висоту вмісту (відступи зверху, справа, знизу рівні)
+var _omRO = null, _omROEl = null;
 function _omSquare() {
     var w = document.getElementById('om-wrap'); if (!w) return;
     w.style.aspectRatio = 'auto'; w.style.width = '0';
     var h = w.getBoundingClientRect().height;
     w.style.width = h + 'px';
+    // висота рядка змінюється, коли довантажується шрифт або міняється текст у полях —
+    // стежимо за нею, інакше кнопка лишається вужчою за висоту
+    var row = w.parentNode;
+    if (window.ResizeObserver && row && _omROEl !== row) {
+        if (_omRO) _omRO.disconnect();
+        _omROEl = row;
+        _omRO = new ResizeObserver(function () {
+            var w2 = document.getElementById('om-wrap'); if (!w2) return;
+            var h2 = w2.getBoundingClientRect().height;
+            if (h2 && Math.abs(w2.getBoundingClientRect().width - h2) > 0.5) w2.style.width = h2 + 'px';
+        });
+        _omRO.observe(row);
+    }
 }
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { _omSquare(); });
 function _sizeArchRot() {
     _omSquare();
     document.querySelectorAll('.arch-side.arch-full').forEach(sd => sd.classList.remove('arch-full'));   // розтягування кнопок на телефоні міряємо заново
