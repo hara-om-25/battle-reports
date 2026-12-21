@@ -689,7 +689,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-407';
+const APP_VER = 'v.26.12-408';
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
 let state = {
@@ -8070,13 +8070,13 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
         let _periodResultHtml='';
         if(state.filterPeriodOpen){
             const _btnDis=(!state.filterFrom||!state.filterTo)?'disabled style="opacity:0.38;cursor:not-allowed;pointer-events:none"':'' ;
-            _periodPickerHtml='<div class="crate p-4"><div class="flex gap-4 items-start" style="justify-content:space-between;flex-wrap:wrap"><div class="flex flex-wrap gap-3 items-end">'
+            _periodPickerHtml='<div class="crate p-4"><div class="flex flex-wrap gap-3 items-end">'
                 +'<div><label class="label block mb-1" style="font-size:0.85em">З</label>'
                 +'<button onclick="_pckOpen(\'filterFrom\',false,state.filterFrom)" class="btn-stencil" style="min-width:130px;text-align:left;font-family:inherit;padding:7px 10px">'+(state.filterFrom?(()=>{const[y,m,d]=state.filterFrom.split('-');return d+'.'+m+'.'+y;})():'— оберіть —')+'</button></div>'
                 +'<div><label class="label block mb-1" style="font-size:0.85em">ПО</label>'
                 +'<button onclick="_pckOpen(\'filterTo\',false,state.filterTo)" class="btn-stencil" style="min-width:130px;text-align:left;font-family:inherit;padding:7px 10px">'+(state.filterTo?(()=>{const[y,m,d]=state.filterTo.split('-');return d+'.'+m+'.'+y;})():'— оберіть —')+'</button></div>'
                 +'<button '+_btnDis+' onclick="state.filterPeriodShown=true;render()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-yellow-dim">ПОКАЗАТИ</button>'
-                +'</div><!--SB--></div></div>';
+                +'</div></div>';
         }
         if(state.filterPeriodShown&&state.filterFrom&&state.filterTo){
             const _toYMD3=s=>{const[d,m,y]=s.split('.');return y+m.padStart(2,'0')+d.padStart(2,'0');};
@@ -8201,9 +8201,10 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
         } else
         h+=`<div class="p-4 space-y-4 arch-wrap">
             <div class="flex justify-between items-center px-2"><h1 onclick="state.selArchive=null;state.filterPeriodOpen=false;state.filterPeriodShown=false;render()" class="stencil-shadow text-3xl" style="color:var(--yellow);cursor:pointer">АРХІВ</h1><div id="ar-hdr-right" style="display:flex;align-items:center;gap:12px">${_SHOW_FSFIX&&state.online&&state.selArchive&&!state.filterPeriodOpen?'<button onclick="restoreFsPoints()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-orange" style="font-size:0.78em;padding:5px 10px" title="Повернути по 0,5 бала за кожен ФС «пошкоджено»">ПОВЕРНУТИ ФС</button>':''}${_SHOW_RECALC&&state.online&&state.selArchive&&!state.filterPeriodOpen?'<button onclick="recalcArchivePoints()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-black" style="font-size:0.78em;padding:5px 10px" title="Перерахувати стовпець J за нинішніми «е балами»">ПЕРЕРАХУВАТИ БАЛИ</button>':''}<span onclick="state.filterPeriodOpen=!state.filterPeriodOpen;state.filterPeriodShown=false;render()" onmousedown="this.style.color='var(--olive-bright)'" onmouseup="this.style.color=''" ontouchstart="this.style.color='var(--olive-bright)'" ontouchend="this.style.color=''" class="stencil" style="color:var(--khaki);cursor:pointer;font-size:1.1em;${state.online?'':'display:none'}">за період</span></div></div>
+            ${_perOk?'<div class="arch-top flex flex-wrap gap-4 items-start">'+_sbCol+'</div>':''}
             ${!state.filterPeriodOpen?'<div class="arch-top flex flex-wrap gap-4 items-start">'+(state.archiveLoading&&!state.selArchive?'<div class="crate p-4"><p class="stencil text-center py-2" style="color:var(--text-dim)">Завантаження...</p></div>':_arBtns)+_sbCol+'</div>':''}
             ${!state.online?(Object.keys(_archKeys()).length?'<div class="crate p-4"><p class="stencil text-center py-3" style="color:var(--khaki)">Архіви показуються з пам\'яті пристрою. Нових даних без з\'єднання не буде, редагування недоступне</p></div>':'<div class="crate p-4"><p class="stencil text-center py-3" style="color:#c05a3e">Архівів на пристрої немає — відкрийте їх хоч раз із мережею</p></div>'):''}
-            ${state.online?_periodPickerHtml.replace('<!--SB-->',_perOk?_sbCol:''):''}
+            ${state.online?_periodPickerHtml:''}
             ${!state.filterPeriodOpen?_arTop:''}
             ${_perOk?_allSection:(state.filterPeriodOpen?(state.online?(state.filterPeriodShown?_periodResultHtml:''):''):(state.selArchive?_arContent:_allSection))}
             ${_matBottom?'':_matHtml}
