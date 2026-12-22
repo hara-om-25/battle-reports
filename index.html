@@ -558,7 +558,8 @@
     /* зелені кнопки (+, ЗБЕРЕГТИ, ПОПЕРЕДНІЙ, стрілка вставки): під час натискання текст і значок чорні */
     /* кнопка ОМ: під пальцем і 0,3 с після — жовта з чорним знаком (рішення користувача малюнком) */
     /* обидва знаки лежать в одній клітинці, перемикається лише видимість — розкладка не міняється */
-    .om-btn { display: grid !important; place-items: center; }
+    .om-btn { display: grid !important; place-items: center; transition: none !important; }
+    .om-btn * { transition: none !important; }
     .om-btn .om-n, .om-btn .om-p { grid-area: 1 / 1; display: block; line-height: 0; }
     .om-btn .om-p { visibility: hidden; }
     /* кнопка ОМ — перемикач з двох станів: чорна (червоний знак) ⇄ жовта (чорний знак); стан міняється одразу при дотику */
@@ -704,7 +705,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-445';
+const APP_VER = 'v.26.12-446';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
