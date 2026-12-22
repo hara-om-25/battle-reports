@@ -558,7 +558,13 @@
     /* зелені кнопки (+, ЗБЕРЕГТИ, ПОПЕРЕДНІЙ, стрілка вставки): під час натискання текст і значок чорні */
     /* кнопка ОМ: під пальцем і 0,3 с після — жовта з чорним знаком (рішення користувача малюнком) */
     .om-btn .om-p { display: none; }
-    .om-btn:active, .om-btn.hold, .om-btn.om-on:not(.om-off) { background: #c9a82a !important; border-color: #8f741a !important; box-shadow: inset 0 7px 12px rgba(0,0,0,0.7), inset 0 0 0 3px rgba(0,0,0,0.22), inset 0 -2px 0 rgba(255,255,255,0.18) !important; }
+    .om-btn:active, .om-btn.hold, .om-btn.om-on:not(.om-off) { background: #c9a82a !important; border-color: #e8c93a !important; box-shadow: inset 0 4px 6px rgba(0,0,0,0.45) !important; }
+    /* жовта (період показано), поки її тримають: вдавлюється глибше й темнішає */
+    .om-btn.om-on:not(.om-off):active { background: #a98b1f !important; border-color: #8f741a !important; box-shadow: inset 0 7px 12px rgba(0,0,0,0.7), inset 0 0 0 3px rgba(0,0,0,0.22) !important; }
+    /* віджимається (повторне натискання): одразу чорна, без жовтого мигання */
+    .om-btn.om-off, .om-btn.om-off:active, .om-btn.om-off.hold { background: #000 !important; border-color: #4a4a4a !important; box-shadow: none !important; }
+    .om-btn.om-off .om-n { display: block !important; }
+    .om-btn.om-off .om-p { display: none !important; }
     .om-btn:active .om-n, .om-btn.hold .om-n, .om-btn.om-on:not(.om-off) .om-n { display: none !important; }
     .om-btn:active .om-p, .om-btn.hold .om-p, .om-btn.om-on:not(.om-off) .om-p { display: block; }
     .btn-green:active, .btn-green.active, .btn-hold.hold, #form-prev:active, button[title="Вставити з буфера"]:active, #edit-save-top:active, .modal-box.edit-wide button[onclick="closeModal()"]:active, button[onclick="newReport()"]:active { color: #000 !important; text-shadow: none !important; }
@@ -694,7 +700,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-440';
+const APP_VER = 'v.26.12-441';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
