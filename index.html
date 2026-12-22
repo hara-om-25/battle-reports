@@ -697,7 +697,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-447';
+const APP_VER = 'v.26.12-448';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -6750,9 +6750,9 @@ function _omGo(btn) {
         if (wasOn) {
             // повторне натискання: прибираємо дані періоду й повертаємось у звичайний АРХІВ
             state.selArchive = null; state.filterPeriodOpen = false; state.filterPeriodShown = false;
-            state.filterFrom = ''; state.filterTo = '';
+            state.filterFrom = ''; state.filterTo = ''; state.omDates = false;
         } else {
-            state.filterFrom = _OM_FROM; state.filterTo = _OM_TO; state.filterPeriodShown = true;
+            state.filterFrom = _OM_FROM; state.filterTo = _OM_TO; state.filterPeriodShown = true; state.omDates = true;
         }
         render();
     }, 250);
@@ -7636,6 +7636,8 @@ window.addEventListener('resize', _upClose);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') _upClose(); });
 
 function render() {
+    // дати, які підставила кнопка ОМ, не лишаються в полях, коли період не показується (будь-який вихід із режиму)
+    if (state.omDates && !state.filterPeriodShown) { state.filterFrom = ''; state.filterTo = ''; state.omDates = false; }
     const app = document.getElementById('app');
     if (state.page !== _prevPage) {
         // Вхід на сторінку ЗВІТИ завжди відкриває актуальний звіт за поточний день, а не загальний перелік
