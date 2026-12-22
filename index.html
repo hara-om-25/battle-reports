@@ -694,7 +694,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-436';
+const APP_VER = 'v.26.12-437';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -6724,7 +6724,10 @@ function _omGo(btn) {
     btn.classList.add('om-on');
     setTimeout(function () {
         _omBusy = false;
-        state.filterFrom = _OM_FROM; state.filterTo = _OM_TO; state.filterPeriodShown = true;
+        // закриваємо вікно «за період» і йдемо у звичайний вигляд АРХІВУ (дані за всі періоди);
+        // дати ОМ лишаються в полях — вони стоятимуть, коли знову відкрити «за період»
+        state.filterFrom = _OM_FROM; state.filterTo = _OM_TO;
+        state.selArchive = null; state.filterPeriodOpen = false; state.filterPeriodShown = false;
         render();
     }, 350);
 }
