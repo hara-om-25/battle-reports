@@ -557,21 +557,13 @@
     #toTopBtn.show.active { transform: none; }
     /* зелені кнопки (+, ЗБЕРЕГТИ, ПОПЕРЕДНІЙ, стрілка вставки): під час натискання текст і значок чорні */
     /* кнопка ОМ: під пальцем і 0,3 с після — жовта з чорним знаком (рішення користувача малюнком) */
-    /* обидва знаки лежать в одній клітинці, перемикається лише видимість — розкладка не міняється */
-    .om-btn { display: grid !important; place-items: center; transition: none !important; }
+    /* кнопка ОМ — перемикач з двох станів: чорна (червоний знак) ⇄ жовта (чорний знак); стан міняється одразу при дотику.
+       Знак при кожній зміні вставляється заново (_omLook): ховання через visibility/display ламає градієнти в Safari */
+    .om-btn { transition: none !important; }
     .om-btn * { transition: none !important; }
-    .om-btn .om-n, .om-btn .om-p { grid-area: 1 / 1; display: block; line-height: 0; }
-    .om-btn .om-p { visibility: hidden; }
-    /* кнопка ОМ — перемикач з двох станів: чорна (червоний знак) ⇄ жовта (чорний знак); стан міняється одразу при дотику */
     .om-btn.om-on { background: #c9a82a !important; border-color: #e8c93a !important; box-shadow: inset 0 4px 6px rgba(0,0,0,0.45) !important; }
-    .om-btn.om-on .om-n { visibility: hidden; }
-    .om-btn.om-on .om-p { visibility: visible; }
     .om-btn.om-on svg { filter: none !important; }
     .om-btn.om-off { background: #000 !important; border-color: #4a4a4a !important; box-shadow: none !important; }
-    .om-btn.om-off .om-n { visibility: visible; }
-    .om-btn.om-off .om-p { visibility: hidden; }
-    .om-btn:active .om-n, .om-btn.hold .om-n, .om-btn.om-on:not(.om-off) .om-n { display: none !important; }
-    .om-btn:active .om-p, .om-btn.hold .om-p, .om-btn.om-on:not(.om-off) .om-p { display: block; }
     .btn-green:active, .btn-green.active, .btn-hold.hold, #form-prev:active, button[title="Вставити з буфера"]:active, #edit-save-top:active, .modal-box.edit-wide button[onclick="closeModal()"]:active, button[onclick="newReport()"]:active { color: #000 !important; text-shadow: none !important; }
     /* кнопки вибору звіту/дня: під час натискання яскраво-жовті, літери блакитні (як «300») */
     button[onclick^="state.selReport="]:active, button[onclick^="state.selDate="]:active, .btn-hold.hold.hold-b { color: var(--blue-label) !important; text-shadow: none !important; background: var(--yellow) !important; border-color: #f4d942 !important; }
@@ -705,7 +697,7 @@ const HOME_SHEET_ID = '16C9nHIQx_39ZqXbLHuqlmVYxrpHyf0XEDJW8HLnJMzs';
 // Номер складання — у шапці біля пошти. Піднімати з кожною зміною:
 // інакше не видно, чи браузер віддав свіжий застосунок, і замість
 // справжньої біди шукається та, якої вже немає
-const APP_VER = 'v.26.12-446';
+const APP_VER = 'v.26.12-447';
 const _OM_FROM = '2025-06-11', _OM_TO = '2026-10-14';   // період кнопки «ОМ» (рішення користувача, 21.12.2026)
 let SHEET_ID = localStorage.getItem('sheetId') || HOME_SHEET_ID;
 
@@ -6731,7 +6723,11 @@ document.addEventListener('click', e => {
 var _omBusy = false;
 function _omActive() { return !!(state.filterPeriodShown && state.filterFrom === _OM_FROM && state.filterTo === _OM_TO); }
 // вигляд кнопки: on — жовта, off — чорна
-function _omLook(btn, on) { btn.classList.toggle('om-on', on); btn.classList.toggle('om-off', !on); }
+function _omLook(btn, on) {
+    btn.classList.toggle('om-on', on); btn.classList.toggle('om-off', !on);
+    var want = on ? 'b' : 0;
+    if (btn._omIco !== want) { btn.innerHTML = icoOm(48, want); btn._omIco = want; }
+}
 // дотик: кнопка перемикається одразу, навіть поки палець тримають
 function _omDown(btn) { if (_omBusy) return; btn._omR = btn.getBoundingClientRect(); _omLook(btn, !_omActive()); }
 // палець зійшов з кнопки або жест скасовано — дії не буде, вигляд повертаємо
@@ -8171,7 +8167,7 @@ return `<span class="stencil" style="position:absolute;right:10px;top:50%;transf
                 +'<div><label class="label block mb-1" style="font-size:0.85em">ПО</label>'
                 +'<button onclick="_pckOpen(\'filterTo\',false,state.filterTo)" class="btn-stencil" style="min-width:130px;text-align:left;font-family:inherit;padding:7px 10px">'+(state.filterTo?(()=>{const[y,m,d]=state.filterTo.split('-');return d+'.'+m+'.'+y;})():'— оберіть —')+'</button></div>'
                 +'<button '+_btnDis+' onclick="state.filterPeriodShown=true;render()" onmousedown="this.classList.add(\'active\')" onmouseup="this.classList.remove(\'active\')" ontouchstart="this.classList.add(\'active\')" ontouchend="this.classList.remove(\'active\')" class="btn-stencil btn-yellow-dim">ПОКАЗАТИ</button>'
-                +'<span id="om-wrap" style="margin-left:auto;display:flex;align-self:stretch;aspect-ratio:1/1">'+[[0,['#000','#4a4a4a']]].map((c,n)=>'<button onpointerdown="_omDown(this)" onclick="_omGo(this)" onpointerup="_omGo(this)" onpointerleave="_omCancel(this,event)" onpointercancel="_omCancel(this,event)" oncontextmenu="return false" ondragstart="return false" title="11.06.2025 — 14.10.2026 (варіант '+(n+1)+')" class="btn-stencil btn-black om-btn'+(_omActive()?' om-on':' om-off')+'" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;width:100%;height:100%;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;background:'+c[1][0]+';border-color:'+c[1][1]+'" aria-label="ОМ">'+'<span class="om-n">'+icoOm(48,c[0])+'</span><span class="om-p">'+icoOm(48,'b')+'</span></button>').join('')+'</span>'
+                +'<span id="om-wrap" style="margin-left:auto;display:flex;align-self:stretch;aspect-ratio:1/1">'+[[0,['#000','#4a4a4a']]].map((c,n)=>'<button onpointerdown="_omDown(this)" onclick="_omGo(this)" onpointerup="_omGo(this)" onpointerleave="_omCancel(this,event)" onpointercancel="_omCancel(this,event)" oncontextmenu="return false" ondragstart="return false" title="11.06.2025 — 14.10.2026 (варіант '+(n+1)+')" class="btn-stencil btn-black om-btn'+(_omActive()?' om-on':' om-off')+'" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;width:100%;height:100%;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;background:'+c[1][0]+';border-color:'+c[1][1]+'" aria-label="ОМ">'+icoOm(48,_omActive()?'b':c[0])+'</button>').join('')+'</span>'
                 +'</div></div>';
         }
         if(state.filterPeriodShown&&state.filterFrom&&state.filterTo){
