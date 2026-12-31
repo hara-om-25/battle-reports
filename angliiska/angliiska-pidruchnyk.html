@@ -629,14 +629,14 @@ paint();show(location.hash.slice(1)||mem.last,true);
 })();
 </script><script>(function(){
 var URL_='https://hara-om-25.github.io/battle-reports/angliiska/',FILE='angliiska-pidruchnyk.html',NAME='Англійська: підручник',n=document.querySelector('nav'),d;
-var box=document.createElement('div'),m=document.createElement('p');box.className='acts';m.hidden=true;m.setAttribute('role','status');m.style.margin='10px';
-var st=document.createElement('style');st.textContent='.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts button{padding:6px 8px}.acts #install{grid-column:1/-1}';document.head.appendChild(st);
+var box=document.createElement('div'),m=document.createElement('p');box.className='acts';m.hidden=true;m.setAttribute('role','status');m.className='actnote';
+var st=document.createElement('style');st.textContent='.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts button{margin:0!important;padding:0 8px;width:100%;height:3rem;min-height:0;box-sizing:border-box;line-height:1.2}.acts #install{grid-column:1/-1}.actnote{margin:10px}@media(min-width:901px){nav{top:65px!important;height:calc(100vh - 65px)!important}}@media(min-width:901px) and (max-width:1000px){header .sk,header .logo{display:none}}header .acts{display:flex;gap:8px;margin-left:auto}header .acts button{width:auto;height:44px;padding:0 16px;font-size:17px;border-radius:6px;white-space:nowrap}header .zoom button{height:44px;min-height:44px;box-sizing:border-box}header .actnote{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);margin:0;padding:12px 18px;max-width:min(560px,90vw);background:var(--card);border:1px solid var(--rub);border-radius:8px;z-index:6;text-align:center;box-shadow:0 8px 24px #0008}';document.head.appendChild(st);
 function add(id,t,c,f){var b=document.createElement('button');b.type='button';b.id=id;b.className=c;b.textContent=t;b.onclick=f;box.appendChild(b);return b}
-function note(t){m.textContent=t;m.hidden=!t}
+var nt;function note(t){m.textContent=t;m.hidden=!t;clearTimeout(nt);if(t&&m.parentNode.tagName==='HEADER')nt=setTimeout(function(){m.hidden=true},9000)}
 if(window.WEB){
  if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
  if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){
-  var ib=add('install','Додати іконку на робочий стіл','play',function(){if(d){d.prompt();d=null}else note(/iphone|ipad/i.test(navigator.userAgent)?'У Safari натисни «Поділитися», потім «На екран Додому».':'У Chrome натисни меню ⋮ праворуч угорі, потім «Додати на головний екран».')});
+  var ib=add('install','Додати іконку на робочий стіл','play',function(){if(d){d.prompt();d=null}else note(/iphone|ipad/i.test(navigator.userAgent)?'У Safari натисни «Поділитися», потім «На екран Додому».':'Натисни меню ⋮ праворуч угорі. Якщо там є «Відкрити в Chrome», спершу обери його. Далі в Chrome: меню ⋮, «Додати на головний екран».')});
   addEventListener('beforeinstallprompt',function(e){e.preventDefault();d=e;note('')});addEventListener('appinstalled',function(){ib.hidden=true;note('')})}}
 function copy(){function hand(){var t=document.createElement('textarea');t.value=URL_;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();note(ok?'Посилання скопійовано. Встав його в повідомлення.':'Скопіюй посилання: '+URL_)}
  if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(URL_).then(function(){note('Посилання скопійовано. Встав його в повідомлення.')},hand);else hand()}
@@ -649,5 +649,7 @@ add('save','Зберегти','ghost',function(){
  var fail=function(){note('Не вдалося зберегти. Перевір інтернет і спробуй ще раз.')};
  if(window.showSaveFilePicker){showSaveFilePicker({suggestedName:FILE,types:[{description:'HTML',accept:{'text/html':['.html']}}]}).then(function(h){return html().then(function(t){return h.createWritable().then(function(w){return w.write(t).then(function(){return w.close()})})}).then(function(){note('Файл збережено.')},fail)},function(e){if(e.name!=='AbortError')html().then(down,fail)})}
  else html().then(down,fail)});
-n.insertBefore(m,n.firstChild);n.insertBefore(box,m)})()
+var hd=document.querySelector('header'),mq=matchMedia('(min-width:901px)');
+function place(){note('');if(mq.matches){hd.insertBefore(box,document.getElementById('pct'));hd.appendChild(m)}else{n.insertBefore(m,n.firstChild);n.insertBefore(box,m)}}
+if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);place()})()
 </script></body></html>
