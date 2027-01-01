@@ -52,6 +52,13 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
 #idlg button{font:500 15px Fredoka,system-ui,sans-serif;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
 #idlg .row{display:flex;justify-content:flex-end}
 .ver{margin:0;text-align:center;color:#6f746f;font-size:13px}
+main{position:relative}
+h1{padding-inline:46px}
+#share{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;background:var(--board);color:var(--green);border:2px solid var(--line);border-radius:14px;cursor:pointer;padding:0;z-index:6}
+#share:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#share.ok{border-color:var(--green);background:var(--green);color:#1a2a1a}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:92vw;background:var(--green);color:#1a2a1a;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.on{opacity:1}
 #hist{width:100%;border-top:2px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 #hist h2{font-size:20px;font-weight:600;margin:0;color:var(--green)}
 #hist .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -83,6 +90,8 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
   .ctl{grid-column:3;grid-row:4;align-self:end}
   #hist{grid-column:1;grid-row:1/4;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;width:100%;gap:8px;padding-top:10px;border-top:0}
   #hist h2{font-size:17px}
+  h1{padding-inline:0}
+  #share{position:static;grid-column:1;grid-row:1;justify-self:end;align-self:start;width:38px;height:38px;border-radius:12px}
   #hist .sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   #hist .sum div{padding:5px 6px;font-size:11px;line-height:1.2;border-radius:10px;text-align:left}
   #hist .sum b{font-size:15px;white-space:nowrap}
@@ -100,6 +109,8 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
 </head>
 <body>
 <main>
+<button id="share" aria-label="Поділитися: скопіювати посилання на гру" title="Поділитися"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg></button>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="L">
 <h1>Знайди числа від&nbsp;1&nbsp;до&nbsp;40</h1>
 <div class="top">
@@ -112,7 +123,7 @@ p.hint{margin:0;color:#9ea29e;font-size:14px;text-align:center;max-width:46ch}
   <div class="sum" id="sum"></div>
   <div id="days"></div>
   <button id="clear">Очистити історію</button>
-  <p class="ver">Версія 16</p>
+  <p class="ver">Версія 17</p>
 </section>
 <button id="install" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><span>Додати іконку <span style="white-space:nowrap">на робочий стіл</span></span></button>
 </div>
@@ -285,6 +296,15 @@ $('install').onclick=async()=>{
   $('idlgB').innerHTML=steps();
   const c=$('cpy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(SITE);c.textContent='Скопійовано'}catch(x){c.textContent='Скопіюйте вручну'}};
   try{dlg.showModal()}catch(x){dlg.setAttribute('open','')}
+};
+const share=$('share'),toast=$('toast');let tt;
+const note=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2400)};
+share.onclick=async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText(SITE);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=SITE;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(x){}
+  }
+  if(ok){share.classList.add('ok');note('Посилання скопійовано');setTimeout(()=>share.classList.remove('ok'),1800)}else note('Скопіюйте вручну: '+SITE);
 };
 $('idlgX').onclick=()=>{try{dlg.close()}catch(x){dlg.removeAttribute('open')}};
 dlg.addEventListener('click',e=>{if(e.target===dlg)$('idlgX').click()});
